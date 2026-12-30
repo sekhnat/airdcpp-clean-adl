@@ -1,0 +1,209 @@
+{
+ "<  Too Small File  >": [
+  "/One/Bad.Release.2018-GRP/100%.nfo",
+  "/One/Bad.Release.2018-GRP/[IMDB].nfo",
+  "/One/Bad.Release.2018-GRP/tiny.nfo",
+  "/One/Bad.Release.2018-GRP/tiny.r00"
+ ],
+ "<  Possibly Too Small File  >": [
+  "/One/Bad.Release.2018-GRP/IMDB_x.txt",
+  "/One/Bad.Release.2018-GRP/NoNfo.txt",
+  "/One/Bad.Release.2018-GRP/edge.nfo",
+  "/One/Bad.Release.2018-GRP/mid.mkv",
+  "/One/Bad.Release.2018-GRP/small.nfo",
+  "/One/Bad.Release.2018-GRP/small.r00",
+  "/One/Bad.Release.2018-GRP/ufxpcrc2.log",
+  "/One/small.nfo"
+ ],
+ "<  Possibly Too Large  >": [
+  "/One/Bad.Release.2018-GRP/big.png",
+  "/One/Bad.Release.2018-GRP/huge.iso.avi",
+  "/One/Bad.Release.2018-GRP/huge.rar"
+ ],
+ "<  Possibly Too Large Zip  >": [
+  "/One/Bad.Release.2018-GRP/big.zip"
+ ],
+ "<  Wrong Sample Size  >": [
+  "/One/Bad.Release.2018-GRP/bigsmp.vob",
+  "/One/Film.BDr.x264-G/Sample/s.m2ts"
+ ],
+ "<  Possibly Unpacked  >": [
+  "/One/Bad.Release.2018-GRP/huge.iso.avi",
+  "/One/Bad.Release.2018-GRP/unp.mkv"
+ ],
+ "<  CUE | LOG | M3U | NFO | SFV Way Too Big  >": [
+  "/One/Bad.Release.2018-GRP/fat.log.jpg",
+  "/One/Bad.Release.2018-GRP/fat.nfo"
+ ],
+ "<  SFV | CRC Check  >": [
+  "/One/(BP) x",
+  "/One/(no nfo) z",
+  "/One/Bad.Release.2018-GRP/100%.nfo",
+  "/One/Bad.Release.2018-GRP/[IMDB].nfo",
+  "/One/Bad.Release.2018-GRP/check.par2",
+  "/One/Bad.Release.2018-GRP/results.nfo",
+  "/One/Bad.Release.2018-GRP/ufxpcrc.log",
+  "/One/Bad.Release.2018-GRP/x-md5",
+  "/One/NUKED-foo",
+  "/One/[INCOMPLETE]-a"
+ ],
+ "<  SFV | CRC Error  >": [
+  "/One/Bad.Release.2018-GRP/crc.r01",
+  "/One/Bad.Release.2018-GRP/crc.r02"
+ ],
+ "<  Unpacked Series  >": [
+  "/One/Bad.Release.2018-GRP/show.E05.wmv",
+  "/One/Bad.Release.2018-GRP/show.S01E02.avi"
+ ],
+ "<  Unpacked Video  >": [
+  "/One/BDMV",
+  "/One/Bad.Release.2018-GRP/00001.m2ts",
+  "/One/Bad.Release.2018-GRP/VIDEO_TS.IFO",
+  "/One/Bad.Release.2018-GRP/VTS_01_1.VOB",
+  "/One/VIDEO_TS"
+ ],
+ "<  Torrent Files  >": [
+  "/One/Bad.Release.2018-GRP/a.torrent",
+  "/One/Bad.Release.2018-GRP/x.!ut"
+ ],
+ "<  Duplicate Files  >": [
+  "/One/Bad.Release.2018-GRP/Copy of thing.mp3",
+  "/One/Bad.Release.2018-GRP/dup(1).mp3",
+  "/One/Bad.Release.2018-GRP/kopia(2) x.nfo"
+ ],
+ "<  Duplicate Folders  >": [
+  "/One/Copy of dir"
+ ],
+ "<  Possibly Duplicate File Extension  >": [
+  "/One/Bad.Release.2018-GRP/song.mp3.mp3"
+ ],
+ "<  Improper Dirname  >": [
+  "/One/(BP) x",
+  "/One/(no nfo) z",
+  "/One/@eaDir",
+  "/One/Caf\u00e9-GRP",
+  "/One/Copy of dir",
+  "/One/[INCOMPLETE]-a",
+  "/One/bad!name-GRP",
+  "/One/has space-GRP"
+ ],
+ "<  Improper Filename  >": [
+  "/One/Bad.Release.2018-GRP/100%.nfo",
+  "/One/Bad.Release.2018-GRP/Copy of thing.mp3",
+  "/One/Bad.Release.2018-GRP/[IMDB].nfo",
+  "/One/Bad.Release.2018-GRP/b\u00e5r.mp3",
+  "/One/Bad.Release.2018-GRP/kopia(2) x.nfo",
+  "/One/Bad.Release.2018-GRP/space name.mp3",
+  "/One/Bad.Release.2018-GRP/x.!ut"
+ ],
+ "<  Improper Proof File Extension  >": [
+  "/One/Pr-GRP/Proof/readme.txt",
+  "/One/Pr-GRP/proof/sub"
+ ],
+ "<  Suspicious Filename  >": [
+  "/One/Bad.Release.2018-GRP/-lead.rar",
+  "/One/Bad.Release.2018-GRP/0-1.nfo",
+  "/One/Bad.Release.2018-GRP/00001.m2ts",
+  "/One/Bad.Release.2018-GRP/123456789.rar"
+ ],
+ "<  Anti-RAR  >": [
+  "/One/Bad.Release.2018-GRP/IMDB_x.txt",
+  "/One/Bad.Release.2018-GRP/NoNfo.txt",
+  "/One/Bad.Release.2018-GRP/info.nfo",
+  "/One/Bad.Release.2018-GRP/no_nfo.nfo",
+  "/One/Bad.Release.2018-GRP/tracklist.m3u"
+ ],
+ "<  Anti-RAR: MUSiC  >": [
+  "/One/Bad.Release.2018-GRP/01.mp3",
+  "/One/Bad.Release.2018-GRP/Track_01.mp3",
+  "/One/Bad.Release.2018-GRP/track01.flac"
+ ],
+ "<  Anti-RAR: PiCTURE  >": [
+  "/One/A.XXX.B-GRP/Covers/front.jpg",
+  "/One/Bad.Release.2018-GRP/AlbumArt(Small).png",
+  "/One/Bad.Release.2018-GRP/AlbumArt_x.jpg",
+  "/One/Bad.Release.2018-GRP/Cover.jpg",
+  "/One/Bad.Release.2018-GRP/FOLDER.JPG",
+  "/One/Bad.Release.2018-GRP/ab.png",
+  "/One/Bad.Release.2018-GRP/abc_tvm.jpg",
+  "/One/Bad.Release.2018-GRP/x_FreeCovers_a.jpg",
+  "/One/My-GRP/Covers/front.jpg",
+  "/One/Pr-GRP/proof/ok.png",
+  "/One/Pr-GRP/proof/sub/ok.jpg",
+  "/One/Scans",
+  "/One/Screens",
+  "/One/[Art]",
+  "/One/covers/xx.jpg",
+  "/One/extrafanart"
+ ],
+ "<  Possibly Anti-RAR: COVERS  >": [
+  "/One/My-GRP/Covers/front.jpg",
+  "/One/covers/xx.jpg"
+ ],
+ "<  Anti-RAR: SUBS  >": [
+  "/One/Bad.Release.2018-GRP/movie.srt",
+  "/One/Bad.Release.2018-GRP/x.OpenSubtitles.rar"
+ ],
+ "<  Possibly Anti-RAR  >": [
+  "/One/Bad.Release.2018-GRP/01.mp3",
+  "/One/Bad.Release.2018-GRP/grp-missing.nfo",
+  "/One/Bad.Release.2018-GRP/no_nfo.nfo",
+  "/One/Bad.Release.2018-GRP/track01.flac"
+ ],
+ "<  Hash Filename  >": [
+  "/One/Bad.Release.2018-GRP/d41d8cd98f00b204e9800998ecf8427e.rar"
+ ],
+ "<  Unwanted Low Quality  >": [
+  "/One/Film-PsO",
+  "/One/Movie.BLUR.x264-G",
+  "/One/Movie.CAM.XviD-G",
+  "/One/Movie.HDCAM.x264-G",
+  "/One/Movie.HDTC.H.264-G",
+  "/One/Movie.TS.XviD-G",
+  "/One/Show-Cheetah-TV",
+  "/One/X.DVDSCR-G",
+  "/One/movie.telesync.xvid-g"
+ ],
+ "<  Unallowed File Extension  >": [
+  "/One/Bad.Release.2018-GRP/IMDB_x.txt",
+  "/One/Bad.Release.2018-GRP/NoNfo.txt",
+  "/One/Bad.Release.2018-GRP/VIDEO_TS.IFO",
+  "/One/Bad.Release.2018-GRP/WEIRD.EXE2",
+  "/One/Bad.Release.2018-GRP/a.torrent",
+  "/One/Bad.Release.2018-GRP/check.par2",
+  "/One/Bad.Release.2018-GRP/movie.srt",
+  "/One/Bad.Release.2018-GRP/thumbs.db",
+  "/One/Bad.Release.2018-GRP/weird.exe",
+  "/One/Bad.Release.2018-GRP/x-md5",
+  "/One/Bad.Release.2018-GRP/x.!ut",
+  "/One/Pr-GRP/Proof/readme.txt",
+  "/Two/Second-GRP/setup.exe",
+  "/Two/root.exe"
+ ],
+ "<  Unallowed File Extension: Non FLAC Log  >": [
+  "/One/Bad.Release.2018-GRP/a-log.jpg",
+  "/One/Bad.Release.2018-GRP/a.log",
+  "/One/Bad.Release.2018-GRP/fat.log.jpg",
+  "/One/Bad.Release.2018-GRP/ufxpcrc.log",
+  "/One/Bad.Release.2018-GRP/ufxpcrc2.log"
+ ],
+ "<  Advertising  >": [
+  "/One/Bad.Release.2018-GRP/www.spam.com.nfo",
+  "/One/www.love",
+  "/One/www.spam.com"
+ ],
+ "<  Site-NFO  >": [
+  "/One/Bad.Release.2018-GRP/scc.nfo",
+  "/One/Movie.S01E02.X/e.nfo"
+ ],
+ "<  Custom All: Consider Newer Release  >": [
+  "/One/Movie.CUSTOM.PAL.DVDR-G",
+  "/One/x.cstm.wmv-g.wmv.x"
+ ],
+ "<  Illegal Stuff  >": [
+  "/One/A.Serbian.Film-G"
+ ],
+ "<  Trojan|Virus Spreader  >": [
+  "/One/app-MeGaHeRTZ"
+ ]
+}

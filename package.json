@@ -1,0 +1,43 @@
+{
+  "name": "airdcpp-clean-adl",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scan your share for unwanted content with the Clean ADL rules",
+  "license": "MIT",
+  "author": {
+    "name": "sekhnat"
+  },
+  "keywords": [
+    "airdcpp",
+    "airdcpp-extensions"
+  ],
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && webpack",
+    "test": "node --test test/*.test.js",
+    "prepack": "npm run build"
+  },
+  "main": "dist/main.cjs",
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "airdcpp": {
+    "apiVersion": 1,
+    "minApiFeatureLevel": 9,
+    "signalReady": true
+  },
+  "devDependencies": {
+    "airdcpp-apisocket": "^3.0.0-beta.14",
+    "airdcpp-extension": "^2.0.0-beta.2",
+    "airdcpp-extension-settings": "^1.2.2",
+    "fast-xml-parser": "^5.12.2",
+    "rimraf": "^6.1.7",
+    "webpack": "^5.114.5",
+    "webpack-cli": "^8.0.0"
+  },
+  "type": "module"
+}
