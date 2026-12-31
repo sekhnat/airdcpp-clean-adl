@@ -2,8 +2,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-// The application keeps retrying if the download fails, e.g. when there are no free slots
-const IDLE_TIMEOUT = 5 * 60 * 1000;
+// Maximum time to wait for the download to start.
+// The application keeps retrying if the download fails, e.g. when there are no free slots.
+const IDLE_TIMEOUT = 15 * 60 * 1000;
 
 const LIST_EXTENSIONS = ['.xml.bz2', '.xml'];
 
@@ -63,26 +64,62 @@ export const downloadFilelist = async (socket, { cid, hub_url }, { signal, idleT
 
   let queueFileId = null;
   let lastError = null;
-  let timer;
+  let timer = null;
+  let closed = false;
   let finish;
   const finished = new Promise((resolve) => {
     finish = resolve;
   });
 
-  const startTimer = () => {
+  const stopTimer = () => {
     clearTimeout(timer);
-    timer = setTimeout(() => finish({ timedOut: true }), idleTimeout);
+    timer = null;
+  };
+
+  // The list may have to wait until an earlier download from the same user finishes
+  const isUserBusy = async () => {
+    try {
+      const transfers = await socket.get('transfers');
+      return transfers.some(({ download, user, status }) => download && user.cid === cid && status.id === 'running');
+    } catch (e) {
+      socket.logger.error(`Failed to get transfers: ${e.message}`);
+      return false;
+    }
+  };
+
+  // Failed attempts don't extend the time
+  const startTimer = () => {
+    timer ??= setTimeout(async () => {
+      const currentTimer = timer;
+      const isBusy = await isUserBusy();
+      if (timer !== currentTimer) {
+        // Started or finished meanwhile
+        return;
+      }
+
+      timer = null;
+      if (isBusy) {
+        startTimer();
+      } else {
+        finish({ timedOut: true });
+      }
+    }, idleTimeout);
   };
 
   const onTransfer = (handler) => (transfer) => {
-    if (isListDownload(transfer)) {
+    if (!closed && isListDownload(transfer)) {
       queueFileId = transfer.queue_file_id || queueFileId;
       handler(transfer);
     }
   };
 
   const listeners = {
-    transfer_starting: () => clearTimeout(timer),
+    // The event is also fired for requests that may still be rejected, the size isn't known at that point
+    transfer_starting: ({ size }) => {
+      if (size > 0) {
+        stopTimer();
+      }
+    },
     transfer_completed: ({ target }) => finish({ target }),
     transfer_failed: ({ status }) => {
       lastError = status.str;
@@ -122,7 +159,8 @@ export const downloadFilelist = async (socket, { cid, hub_url }, { signal, idleT
     }
     signal?.addEventListener('abort', onAbort);
 
-    // The API has no method for only downloading a full list. Without a directory, this downloads the full list on disk.
+    // The API has no method for only downloading a full list.
+    // Without a directory, this downloads the full list on disk.
     startTimer();
     await socket.post('filelists/match_queue', { user: { cid, hub_url } });
 
@@ -143,7 +181,8 @@ export const downloadFilelist = async (socket, { cid, hub_url }, { signal, idleT
 
     return null;
   } finally {
-    clearTimeout(timer);
+    closed = true;
+    stopTimer();
     signal?.removeEventListener('abort', onAbort);
     await Promise.allSettled(removeListeners.map((remove) => remove()));
   }

@@ -1,14 +1,10 @@
 // Reads the content of the share from the API
-import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
-
 import { stripTrailingSeparator } from './matcher.js';
 
 // The whole content of a directory is always requested at once: the application (at least up to 2.14.0)
 // crashes if the start position isn't smaller than the item count, which can change at any time
 const MAX_ITEMS = 2147483647;
 
-// Number of items to process before letting other events run.
-// The application kills extensions that don't respond to pings.
 const CHUNK_SIZE = 1000;
 const CONCURRENCY = 8;
 
@@ -22,9 +18,9 @@ const toItem = ({ type, name, path, size }) => ({
   size,
 });
 
-// Calls onItem for each file and directory inside the given real paths.
+// Calls onItems for the files and directories inside the given real paths and waits for it to finish.
 // Paths that aren't in share (anymore) are skipped and returned.
-export const walkShare = async (socket, rootPaths, { onItem, signal }) => {
+export const walkShare = async (socket, rootPaths, { onItems, signal }) => {
   const pending = [...rootPaths].reverse();
   const skippedPaths = [];
 
@@ -49,14 +45,14 @@ export const walkShare = async (socket, rootPaths, { onItem, signal }) => {
     }
 
     for (let start = 0; start < content.length && !signal?.aborted; start += CHUNK_SIZE) {
-      for (const entry of content.slice(start, start + CHUNK_SIZE)) {
-        onItem(toItem(entry));
+      const entries = content.slice(start, start + CHUNK_SIZE);
+      for (const entry of entries) {
         if (entry.type.id === 'directory') {
           pending.push(entry.path);
         }
       }
 
-      await yieldToEventLoop();
+      await onItems(entries.map(toItem));
     }
   };
 

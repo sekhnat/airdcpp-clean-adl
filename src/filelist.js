@@ -167,20 +167,26 @@ const createParser = ({ onItem, isWanted, onSkipped }) => {
   };
 };
 
-// Calls onItem for each file and directory in the list, optionally only for the given directories and their content.
+// Calls onItems for the files and directories in the list and waits for it to finish. The items can be limited to the
+// given directories and their content.
 // Directories without content information and paths that are too long are skipped and returned.
-export const walkFilelist = async (file, { onItem, signal, directories }) => {
+export const walkFilelist = async (file, { onItems, signal, directories }) => {
   const skippedPaths = [];
 
   let hasItems = false;
+  let items = [];
   const parser = createParser({
-    onItem: (item) => {
-      hasItems = true;
-      onItem(item);
-    },
+    onItem: (item) => items.push(item),
     isWanted: createDirectoryFilter(directories),
     onSkipped: (path) => skippedPaths.push(path),
   });
+
+  const processItems = async () => {
+    hasItems ||= items.length > 0;
+    await onItems(items);
+    items = [];
+    await yieldToEventLoop();
+  };
 
   const decoder = new TextDecoder();
   for await (const chunk of readContent(file)) {
@@ -189,11 +195,12 @@ export const walkFilelist = async (file, { onItem, signal, directories }) => {
     }
 
     parser.write(decoder.decode(chunk, { stream: true }));
-    await yieldToEventLoop();
+    await processItems();
   }
 
   parser.write(decoder.decode());
   parser.close();
+  await processItems();
 
   // The list may have been changed after the directories were selected
   if (directories && !hasItems) {

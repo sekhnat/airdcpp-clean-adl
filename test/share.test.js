@@ -9,7 +9,10 @@ const manyFiles = (count) => Object.fromEntries(Array.from({ length: count }, (_
 const walk = async (roots, { api = createShareApi(roots), post, ...options } = {}) => {
   const items = [];
   const socket = { post: post ?? (async (...args) => api.getContent(...args)) };
-  const result = await walkShare(socket, api.rootPaths, { onItem: (item) => items.push(item), ...options });
+  const result = await walkShare(socket, api.rootPaths, {
+    onItems: async (batch) => items.push(...batch),
+    ...options,
+  });
   return { items, ...result };
 };
 

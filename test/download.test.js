@@ -27,6 +27,7 @@ const createSocket = ({ onQueued = () => {}, transfers = [], error } = {}) => {
       user,
       target,
       queue_file_id: 7,
+      size: 100,
       status: { str: event },
       ...props,
     });
@@ -54,6 +55,33 @@ const createSocket = ({ onQueued = () => {}, transfers = [], error } = {}) => {
     },
   };
 };
+
+test('waits while other files are being downloaded from the user', async () => {
+  await fs.writeFile(`${target}.xml.bz2`, '');
+  const transfers = [{ download: true, user, target: '/downloads/file.rar', status: { id: 'running' } }];
+  const socket = createSocket({
+    transfers,
+    onQueued: (fire) => setTimeout(() => fire('completed'), 100),
+  });
+  assert.equal(await downloadFilelist(socket, user, { idleTimeout: 20 }), `${target}.xml.bz2`);
+});
+
+test('rejected attempts do not extend the time', async () => {
+  let attempts = 0;
+  const socket = createSocket({
+    onQueued: (fire) => {
+      const timer = setInterval(() => {
+        fire('starting', { size: -1 });
+        fire('failed', { status: { str: 'No slots' } });
+        if (++attempts === 40) {
+          clearInterval(timer);
+        }
+      }, 10);
+    },
+  });
+  await assert.rejects(downloadFilelist(socket, user, { idleTimeout: 50 }), /No slots/);
+  assert.ok(attempts < 30, `${attempts} attempts`);
+});
 
 const removal = ['queue/files/7/remove', undefined];
 

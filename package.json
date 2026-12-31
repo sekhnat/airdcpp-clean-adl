@@ -1,6 +1,6 @@
 {
   "name": "airdcpp-clean-adl",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Scan your share and the filelists of other users for unwanted content with the Clean ADL rules",
   "license": "MIT",

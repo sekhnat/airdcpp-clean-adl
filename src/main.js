@@ -7,12 +7,16 @@ import SettingsManager from 'airdcpp-extension-settings';
 import { downloadFilelist, findUser, getSavedListName } from './download.js';
 import { isFilelistName, sanitizeName, saveAsXml, walkFilelist } from './filelist.js';
 import { createMatcher, parseIgnoredPaths } from './matcher.js';
-import { formatReport, openReport } from './report.js';
+import { formatReport, openReport, saveReport } from './report.js';
 import { parseRules } from './rules.js';
 import { walkShare } from './share.js';
+import { withDeadline } from './time-limit.js';
 
 const CONFIG_VERSION = 1;
 const SCAN_ACCESS = 'settings_edit';
+// By default, the application waits for menu items only for one second
+const MENU_FILTER_TIMEOUT = 500;
+
 const MENU_ICON = { semantic: 'yellow broom' };
 const DOWNLOAD_ICON = { semantic: 'green download' };
 
@@ -81,20 +85,33 @@ export default function main(socket, extension, { bundledRules }) {
     }
   };
 
-  const showReport = async (text) => {
-    const name = `Clean ADL scan ${new Date().toLocaleString()}`;
+  const saveFullReport = async (report) => {
+    const file = path.join(extension.logPath, `scan-${Date.now()}.txt`);
+    await saveReport(file, report);
+    return file;
+  };
+
+  const showReport = async (report) => {
+    let fullReport;
     try {
+      let text = formatReport(report);
+      if (!text) {
+        fullReport = await saveFullReport(report);
+        postEvent(`The scan results are too large for viewing, all of them were saved to ${fullReport}`, 'info');
+        text = formatReport({ ...report, fullReport });
+      }
+
+      const name = `Clean ADL scan ${new Date().toLocaleString()}`;
       await openReport(socket, name, text, { server: extension.server, session });
     } catch (e) {
-      const file = path.join(extension.logPath, `scan-${Date.now()}.txt`);
-      await fs.writeFile(file, text);
-      postEvent(`Failed to open the scan results (${e.message}), they were saved to ${file}`, 'warning');
+      fullReport ??= await saveFullReport(report);
+      postEvent(`Failed to open the scan results (${e.message}), they were saved to ${fullReport}`, 'warning');
     }
   };
 
   // Scan sources:
   //   target: description of the content
-  //   walk: function that calls onItem for each item and returns the skipped paths, like walkShare
+  //   walk: function that calls onItems for the items and returns the skipped paths, like walkShare
   //   skippedReason: why paths may be skipped
   //   ignoredPaths: set of paths to ignore, optional
   const shareSource = (roots, target, { noIgnore } = {}) => {
@@ -118,9 +135,9 @@ export default function main(socket, extension, { bundledRules }) {
   const filelistSource = (target, getFile, directories) => ({
     target: sanitizeName(target),
     skippedReason: 'content is not available in the filelist or the path is too long',
-    walk: async ({ onItem, signal }) => {
+    walk: async ({ onItems, signal }) => {
       const file = await getFile(signal);
-      return file ? walkFilelist(file, { onItem, signal, directories }) : { skippedPaths: [] };
+      return file ? walkFilelist(file, { onItems, signal, directories }) : { skippedPaths: [] };
     },
   });
 
@@ -144,9 +161,9 @@ export default function main(socket, extension, { bundledRules }) {
     let itemCount = 0;
     const { skippedPaths } = await walk({
       signal,
-      onItem: (item) => {
-        itemCount++;
-        matcher.add(item);
+      onItems: (items) => {
+        itemCount += items.length;
+        return matcher.add(items, signal);
       },
     });
 
@@ -155,21 +172,20 @@ export default function main(socket, extension, { bundledRules }) {
     }
 
     const results = matcher.getResults();
-    if (results.matched || skippedPaths.length) {
+    const hasFindings = results.matched || skippedPaths.length || results.slowRules.length;
+    if (hasFindings) {
       const duration = Date.now() - start;
-      await showReport(
-        formatReport({
-          date: new Date(start),
-          target,
-          rulesSource,
-          ruleCount: rules.length,
-          itemCount,
-          results,
-          skippedPaths,
-          skippedReason,
-          duration,
-        }),
-      );
+      await showReport({
+        date: new Date(start),
+        target,
+        rulesSource,
+        ruleCount: rules.length,
+        itemCount,
+        results,
+        skippedPaths,
+        skippedReason,
+        duration,
+      });
     }
 
     let summary = `Scan of ${target} completed: ${results.matched} ${results.matched === 1 ? 'match' : 'matches'} in ${itemCount} entries`;
@@ -179,8 +195,11 @@ export default function main(socket, extension, { bundledRules }) {
     if (skippedPaths.length) {
       summary += `, ${skippedPaths.length} not scanned`;
     }
+    if (results.slowRules.length) {
+      summary += `, ${results.slowRules.length} ${results.slowRules.length === 1 ? 'rule was' : 'rules were'} too slow for some of them`;
+    }
 
-    postEvent(summary, results.matched || skippedPaths.length ? 'warning' : 'info');
+    postEvent(summary, hasFindings ? 'warning' : 'info');
   };
 
   const scanTask = (source) => ({
@@ -317,6 +336,10 @@ export default function main(socket, extension, { bundledRules }) {
     const { user } = await socket.get(`filelists/${filelistId}`);
     const items = await getFilelistItems(ids, filelistId);
     const directories = items.filter(({ type }) => type.id === 'directory').map(({ path }) => path);
+    if (!directories.length) {
+      throw new Error('No directories were selected');
+    }
+
     startScan(userSource(await findUser(socket, user), directories));
   };
 
@@ -431,7 +454,13 @@ export default function main(socket, extension, { bundledRules }) {
   const addMenuItems = (menuType, items) =>
     addContextMenuItems(
       socket,
-      items.map((item) => ({ icon: MENU_ICON, access: SCAN_ACCESS, ...item })),
+      items.map(({ filter = () => true, ...item }) => ({
+        icon: MENU_ICON,
+        access: SCAN_ACCESS,
+        ...item,
+        // Show the item if checking takes too long, the action will report possible errors
+        filter: (data) => withDeadline(Promise.resolve(data).then(filter), MENU_FILTER_TIMEOUT, true),
+      })),
       menuType,
       { id: extension.name, name: 'Clean ADL' },
     );

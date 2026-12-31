@@ -26,7 +26,7 @@ const walk = async (content, options) => {
 
 const walkFile = async (file, options) => {
   const items = [];
-  const result = await walkFilelist(file, { onItem: (item) => items.push(item), ...options });
+  const result = await walkFilelist(file, { onItems: async (batch) => items.push(...batch), ...options });
   return { items, paths: items.map((item) => item.path), ...result };
 };
 
@@ -35,7 +35,7 @@ test('finds the same matches as in own share', async () => {
   await fs.writeFile(file, createFilelistXml(shareFixture.roots));
 
   const matcher = createMatcher(parseRules(rulesXml));
-  await walkFilelist(file, { onItem: matcher.add });
+  await walkFilelist(file, { onItems: matcher.add });
   const matches = Object.fromEntries(matcher.getResults().categories.map(({ category, paths }) => [category, paths]));
 
   // Share roots are regular directories in filelists, so they can match as well
@@ -138,8 +138,8 @@ test('can be aborted', async () => {
   let count = 0;
   await walk(listing('<File Name="a" Size="1"/>'.repeat(50000)), {
     signal: controller.signal,
-    onItem: () => {
-      count++;
+    onItems: async (items) => {
+      count += items.length;
       controller.abort();
     },
   });

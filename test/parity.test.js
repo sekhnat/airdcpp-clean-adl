@@ -10,7 +10,7 @@ import { createShareApi, expectedMatches, rulesXml, shareFixture } from './helpe
 test('finds the same matches as adlchecker.py', async () => {
   const api = createShareApi(shareFixture.roots);
   const matcher = createMatcher(parseRules(rulesXml));
-  await walkShare({ post: async (...args) => api.getContent(...args) }, api.rootPaths, { onItem: matcher.add });
+  await walkShare({ post: async (...args) => api.getContent(...args) }, api.rootPaths, { onItems: matcher.add });
 
   const { categories } = matcher.getResults();
   assert.deepEqual(Object.fromEntries(categories.map(({ category, paths }) => [category, paths])), expectedMatches);

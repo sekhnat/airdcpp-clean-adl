@@ -46,12 +46,19 @@ Chat commands in any hub or private chat:
 A summary is posted to the event log. If there were matches, the full report opens in a new tab. Categories that start
 with "Possibly" can have false positives.
 
+If there are too many matches to view (more than 10 MB), the tab shows only the first ones of each category and the full
+report is saved in the log directory of the extension. The path is posted to the event log.
+
+Some rules can be extremely slow with certain names. Matching is interrupted if a single name takes longer than a second,
+and those paths are listed at the end of the report.
+
 A scan of own share uses the current content of the share, so refresh the share first if files have been changed on disk.
 
 ### Other users
 
 The full filelist of the user is downloaded again each time, even if only a part of it is scanned. The download is
-given up if there is no progress in five minutes, for example because the user has no free slots.
+given up if it hasn't started in 15 minutes, for example because the user has no free slots. If you are downloading other
+files from the same user, the filelist may have to wait for them and the time is extended.
 
 The API of the application can download full filelists only by matching them against the download queue. Therefore the
 user may be added as a source for files that you have in the queue, and the result of the matching is posted to the
