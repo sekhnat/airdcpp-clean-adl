@@ -11,6 +11,7 @@ const base = {
   itemCount: 10,
   results: { matched: 2, ignored: 1, categories: [{ category: '<  A  >', paths: ['/a', '/b'] }] },
   skippedPaths: [],
+  skippedReason: 'no longer in share',
   duration: 1234,
 };
 
@@ -21,7 +22,7 @@ test('formats the report', () => {
 
 > Date:        1970-01-01T00:00:00.000Z
 > Rules:       56 (included rules)
-> Share:       10 entries
+> Scanned:     10 entries
 > Matched:     3 entries
 > Ignored:     1 entries
 > Time spent:  1.23 seconds

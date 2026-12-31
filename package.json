@@ -1,8 +1,8 @@
 {
   "name": "airdcpp-clean-adl",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Scan your share for unwanted content with the Clean ADL rules",
+  "description": "Scan your share and the filelists of other users for unwanted content with the Clean ADL rules",
   "license": "MIT",
   "author": {
     "name": "sekhnat"
@@ -36,6 +36,8 @@
     "airdcpp-extension-settings": "^1.2.2",
     "fast-xml-parser": "^5.12.2",
     "rimraf": "^6.1.7",
+    "sax": "^1.8.1",
+    "unbzip2-stream": "^1.4.3",
     "webpack": "^5.114.5",
     "webpack-cli": "^8.0.0"
   },

@@ -1,13 +1,23 @@
 // Formatting and displaying of scan results
 
 // The date also makes each report unique: the UI wouldn't open a new tab for a file that is open already
-export const formatReport = ({ date, target, rulesSource, ruleCount, itemCount, results, skippedPaths, duration }) => {
+export const formatReport = ({
+  date,
+  target,
+  rulesSource,
+  ruleCount,
+  itemCount,
+  results,
+  skippedPaths,
+  skippedReason,
+  duration,
+}) => {
   const lines = [
     `Clean ADL scan of ${target}`,
     '',
     `> Date:        ${date.toISOString()}`,
     `> Rules:       ${ruleCount} (${rulesSource})`,
-    `> Share:       ${itemCount} entries`,
+    `> Scanned:     ${itemCount} entries`,
     `> Matched:     ${results.matched + results.ignored} entries`,
     `> Ignored:     ${results.ignored} entries`,
     `> Time spent:  ${(duration / 1000).toFixed(2)} seconds`,
@@ -18,7 +28,7 @@ export const formatReport = ({ date, target, rulesSource, ruleCount, itemCount, 
   }
 
   if (skippedPaths.length) {
-    lines.push('', 'Not scanned (no longer in share):', ...skippedPaths);
+    lines.push('', `Not scanned (${skippedReason}):`, ...skippedPaths);
   }
 
   return lines.join('\n') + '\n';

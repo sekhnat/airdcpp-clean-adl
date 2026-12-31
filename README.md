@@ -1,7 +1,7 @@
 # airdcpp-clean-adl
 
-AirDC++ Web Client extension that scans your share for unwanted content (unpacked files, wrong sizes, non-scene
-files, suspicious names and so on) with the Clean ADL rules. It replaces the separate `adlchecker.py` script: there is
+AirDC++ Web Client extension that scans your share, or the filelists of other users, for unwanted content
+(unpacked files, wrong sizes, non-scene files, suspicious names and so on) with the Clean ADL rules. It replaces the separate `adlchecker.py` script: there is
 no need for Python or for copying files into the settings directory.
 
 The extension only reports matches. It never deletes, moves or unshares anything.
@@ -22,30 +22,63 @@ Start a scan in any of these ways:
 
 - Extension menu: **Scan share with Clean ADL**
 - Menu of one or more share roots: **Scan with Clean ADL**
-- Chat commands in any hub or private chat:
+- Menu of one or more users: **Scan share with Clean ADL**
+- Menu of an open filelist: **Scan filelist with Clean ADL**
+- Menu of directories in an open filelist: **Scan with Clean ADL**
+
+Filelists can also be downloaded as `.xml` without scanning them: use **Download filelist as .xml** in the menu of users
+and open filelists, or the `/cleanadl download` command.
+
+Chat commands in any hub or private chat:
 
 | Command | Description |
 | --- | --- |
 | `/cleanadl scan` | Scan the whole share |
 | `/cleanadl scan <profile name>` | Scan a single share profile |
 | `/cleanadl scan --no-ignore` | Include ignored paths in the results (can be combined with a profile) |
-| `/cleanadl stop` | Stop the running scan |
+| `/cleanadl user <nick>` | Scan the share of a user in the same hub |
+| `/cleanadl user` | Scan the share of the other user (private chats only) |
+| `/cleanadl file <path>` | Scan a filelist from disk (`.xml` or `.xml.bz2`), the user doesn't need to be online |
+| `/cleanadl download <nick>` | Download the filelist of a user in the same hub as `.xml` |
+| `/cleanadl download` | Download the filelist of the other user as `.xml` (private chats only) |
+| `/cleanadl stop` | Stop the running scan or download |
 
 A summary is posted to the event log. If there were matches, the full report opens in a new tab. Categories that start
 with "Possibly" can have false positives.
 
-The scan uses the current content of the share, so refresh the share first if files have been changed on disk.
+A scan of own share uses the current content of the share, so refresh the share first if files have been changed on disk.
+
+### Other users
+
+The full filelist of the user is downloaded again each time, even if only a part of it is scanned. The download is
+given up if there is no progress in five minutes, for example because the user has no free slots.
+
+The API of the application can download full filelists only by matching them against the download queue. Therefore the
+user may be added as a source for files that you have in the queue, and the result of the matching is posted to the
+event log.
+
+If several users are selected, they are scanned one by one and each of them gets a separate report.
+
+### Downloaded filelists
+
+Filelists that are downloaded as `.xml` are saved on the machine where the application is running, by default in the
+default download directory. The name contains the nick, the time and the CID of the user. Each download creates a new
+file and the old ones are never removed. They can be scanned later with `/cleanadl file`.
+
+If the folder is in your share, the saved filelists will be shared as well.
 
 ## Settings
 
 - **Custom ADLSearch.xml**: use your own rules instead of the included ones. As with `adlchecker.py`, only active
   regex rules are used. The scan fails if the file can't be read or has an invalid rule.
 - **Ignored paths**: full paths to leave out from the results, one per line. The content of an old
-  `ADLSearch.ignorelist` can be pasted here. Ignoring a directory doesn't ignore its content.
+  `ADLSearch.ignorelist` can be pasted here. Ignoring a directory doesn't ignore its content. Used only for own share.
+- **Filelist folder**: where filelists are saved when they are downloaded as `.xml`.
 
 ## Differences from adlchecker.py
 
 - Several share profiles can be scanned at once.
+- Filelists of other users can be scanned.
 - A path is listed only once in each category, even if several rules of the category match.
 - File sizes come from the share instead of the disk.
 - `\w` and `\d` match only ASCII characters in rules.
